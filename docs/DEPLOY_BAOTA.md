@@ -107,11 +107,16 @@ location /api/ {
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
+    # AI 测算推理耗时长（思考模式 1~3 分钟），默认 60s 超时会把进行中的请求掐断
+    proxy_connect_timeout 75s;
+    proxy_send_timeout 300s;
+    proxy_read_timeout 300s;
 }
 ```
 
 > 2026-07-23 已启用 HTTPS：上方配置已补 `X-Forwarded-Proto` 一行（告知后端请求走 https）；
 > 另建议在宝塔面板开启「强制 HTTPS」，让 http 访问自动跳转 https。
+> 2026-07-29 补充三行 timeout：修复"前端显示请求失败、后端实际已生成回复"的假失败问题。
 
 ## 第 6 步：前端上传
 
