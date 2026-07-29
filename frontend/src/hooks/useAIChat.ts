@@ -36,7 +36,7 @@ export function useAIChat() {
         {
           id: Date.now() + 1,
           role: 'assistant',
-          content: `⚠️ ${notice}${mayRecover ? '（AI 可能仍在思考，稍后将自动同步回复）' : ''}`,
+          content: `⚠️ ${notice}${mayRecover ? '（AI大师仍在掐算，稍后将自动同步回复）' : ''}`,
           reasoning: null,
           linked_date: null,
           created_at: new Date().toISOString(),
