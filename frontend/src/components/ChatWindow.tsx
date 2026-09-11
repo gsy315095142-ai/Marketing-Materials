@@ -110,15 +110,37 @@ interface ChatWindowProps {
 }
 
 export default function ChatWindow({ messages, sending, selectMode, selectedIds, onToggleSelect }: ChatWindowProps) {
-  const bottomRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
   // 思考框默认收起，记录被展开的消息 id
   const [expanded, setExpanded] = useState<Record<number, boolean>>({})
   // 复制成功反馈（1.5 秒后恢复）
   const [copiedId, setCopiedId] = useState<number | null>(null)
+  // 首次加载历史前消息数为 0：用瞬时滚动到底，避免长对话的平滑滚动动画被触摸/布局变化打断后停在中间
+  const prevCount = useRef(0)
+
+  // 直接设置滚动容器自身 scrollTop：精确到底（不受容器 padding 影响），也不会误滚外层容器
+  const scrollToBottom = (smooth: boolean) => {
+    const el = listRef.current
+    if (!el) return
+    if (smooth) {
+      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
+    } else {
+      el.scrollTop = el.scrollHeight
+    }
+  }
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+    const instant = prevCount.current === 0
+    prevCount.current = messages.length
+    scrollToBottom(!instant)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages, sending])
+
+  // 进入/退出导出多选模式时工具条出现/消失、复制按钮隐藏/恢复，滚动容器高度变化，瞬时回到底部
+  useEffect(() => {
+    scrollToBottom(false)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectMode])
 
   // 「2026-07-20」→「7月20日」
   const fmtActionDate = (iso: string) => {
@@ -153,7 +175,7 @@ export default function ChatWindow({ messages, sending, selectMode, selectedIds,
   }
 
   return (
-    <div className="chat-window">
+    <div className="chat-window" ref={listRef}>
       {messages.length === 0 && <p className="empty-tip">向测算大师提问，输入 @ 可关联某日记录</p>}
       {messages.map((m) => {
         const selectable = selectMode && !m.notice
@@ -228,7 +250,6 @@ export default function ChatWindow({ messages, sending, selectMode, selectedIds,
           </div>
         </div>
       )}
-      <div ref={bottomRef} />
     </div>
   )
 }
