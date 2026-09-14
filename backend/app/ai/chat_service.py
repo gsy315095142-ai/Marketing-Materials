@@ -32,7 +32,7 @@ async def send_chat(db: Session, user: User, body: ChatRequest) -> ChatResponse:
     save_message(db, user, role="user", content=body.message, linked_date=body.linked_date)
 
     profile_context = load_profile_context(db, user)
-    friends_context = load_friends_context(db, user)
+    friends_context = load_friends_context(db, user, body.message)
     day_context = load_day_records_context(db, user, body.linked_date)
     search_result = await search_web(body.message)
     messages = build_chat_messages(

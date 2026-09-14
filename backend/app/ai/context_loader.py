@@ -48,13 +48,26 @@ def load_profile_context(db: Session, user: User) -> str:
     return "【用户个人信息】\n" + "\n".join(lines)
 
 
-def load_friends_context(db: Session, user: User) -> str:
-    """好友命理档案：用户询问好友情况时，AI 据此解读；每位好友一条紧凑记录。"""
+def load_friends_context(db: Session, user: User, message: str = "") -> str:
+    """好友档案上下文：常驻只注入「姓名+备注」名单，用户消息中点名的好友才展开完整命理档案。
+
+    每位好友完整档案约百 token，全部常驻注入会随好友数线性放大每条消息的成本，
+    且多数对话并未提及好友；按需展开后名单保证 AI 知道有哪些好友可问。
+    """
     friends = list_friends(db, user)
     if not friends:
         return ""
-    lines = []
+
+    roster = "、".join(f.name + (f"（{f.note}）" if f.note else "") for f in friends)
+    lines = [
+        f"【用户好友名单】{roster}",
+        "（名单中每位好友的完整命理档案（农历/星座/生肖/三种五行等）仅在用户消息提及该好友时随消息提供；"
+        "若用户想了解某位好友但消息中没有其档案，请用户直接点名该好友姓名即可）",
+    ]
+
     for f in friends:
+        if not message or f.name not in message:
+            continue
         parts = [
             f"姓名：{f.name}",
             f"公历生日：{f.birth_date.isoformat()}"
@@ -70,9 +83,6 @@ def load_friends_context(db: Session, user: User) -> str:
             parts.append(f"MBTI：{f.mbti}")
         if f.note:
             parts.append(f"备注：{f.note}")
-        lines.append("· " + "；".join(parts))
-    return (
-        "【用户好友档案】\n"
-        + "\n".join(lines)
-        + "\n（用户询问某位好友的运势或关系时，按姓名匹配对应档案解读，同样以日主五行为主要依据）"
-    )
+        lines.append("【好友命理档案】· " + "；".join(parts))
+
+    return "\n".join(lines)
