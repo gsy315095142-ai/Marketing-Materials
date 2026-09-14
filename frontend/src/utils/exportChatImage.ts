@@ -6,7 +6,8 @@
  * 由页面弹预览：手机长按存相册，也可点按钮下载；关闭预览时记得 revoke。
  */
 import type { ChatMessage } from '../api/ai'
-import { cleanMarkdown, fmtMsgTime } from './cleanMarkdown'
+import { cleanMarkdown } from './cleanMarkdown'
+import { fmtActionDate, fmtMsgTime } from './datetime'
 
 const W = 720 // 逻辑宽度（实际像素 ×2，保证手机上看清晰）
 const SCALE = 2
@@ -69,11 +70,6 @@ interface Item {
   bubbleH: number
   tags: string[]
   totalH: number
-}
-
-function fmtActionDate(iso: string) {
-  const [, m, d] = iso.split('-')
-  return `${Number(m)}月${Number(d)}日`
 }
 
 export function renderChatImage(messages: ChatMessage[]): Promise<string> {
