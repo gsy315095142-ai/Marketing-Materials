@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import type { RecordItem } from '../api/records'
+import { useState } from 'react'
+import { createRecord, deleteRecord, updateRecord, type RecordItem } from '../api/records'
+import { ApiError } from '../api/client'
 import ConfirmDialog from './ConfirmDialog'
 import IconButton, { DeleteIcon, EditIcon } from './IconButton'
 import './DaySheet.css'
@@ -7,47 +8,61 @@ import './DaySheet.css'
 interface DaySheetProps {
   selectedDate: string
   records: RecordItem[]
-  editorText: string
-  editingId: number | null
-  confirmingDeleteId: number | null
-  message: string
   onClose: () => void
-  onEditorChange: (text: string) => void
-  onSubmit: () => void
-  onStartEdit: (item: RecordItem) => void
-  onCancelEdit: () => void
-  onUpdate: (id: number, content: string) => void
-  onRequestDelete: (id: number) => void
-  onCancelDelete: () => void
-  onRemove: (id: number) => void
+  /** 任一新增/修改/删除成功后通知父组件刷新（月历与今日卡片） */
+  onChanged: () => void
 }
 
-export default function DaySheet({
-  selectedDate,
-  records,
-  editorText,
-  editingId,
-  confirmingDeleteId,
-  message,
-  onClose,
-  onEditorChange,
-  onSubmit,
-  onStartEdit,
-  onCancelEdit,
-  onUpdate,
-  onRequestDelete,
-  onCancelDelete,
-  onRemove,
-}: DaySheetProps) {
-  // 条目内联编辑的文本，进入编辑态时用条目原文初始化
+/** 日期记录底部弹层：编辑器与确认删除状态自包含，父组件只需传日期、记录与刷新回调。 */
+export default function DaySheet({ selectedDate, records, onClose, onChanged }: DaySheetProps) {
+  // 新增记录草稿（仅当日无记录时展示输入区）
+  const [newText, setNewText] = useState('')
+  // 条目内联编辑：正在编辑的记录 id 与其草稿
+  const [editingId, setEditingId] = useState<number | null>(null)
   const [editText, setEditText] = useState('')
+  const [confirmingDeleteId, setConfirmingDeleteId] = useState<number | null>(null)
+  const [message, setMessage] = useState('')
 
-  useEffect(() => {
-    if (editingId !== null) {
-      const item = records.find((r) => r.id === editingId)
-      setEditText(item?.content ?? '')
+  const startEdit = (item: RecordItem) => {
+    setEditingId(item.id)
+    setEditText(item.content)
+    setConfirmingDeleteId(null)
+    setMessage('')
+  }
+
+  const submitNew = async () => {
+    if (!newText.trim()) return
+    setMessage('')
+    try {
+      await createRecord(selectedDate, newText.trim())
+      setNewText('')
+      onChanged()
+      setMessage('已保存')
+    } catch (err) {
+      setMessage(err instanceof ApiError ? err.message : '保存失败')
     }
-  }, [editingId, records])
+  }
+
+  const saveEdit = async (id: number, content: string) => {
+    if (!content.trim()) return
+    setMessage('')
+    try {
+      await updateRecord(id, content.trim())
+      setEditingId(null)
+      onChanged()
+      setMessage('已保存')
+    } catch (err) {
+      setMessage(err instanceof ApiError ? err.message : '保存失败')
+    }
+  }
+
+  // 删除失败时确认框保持打开，可重试或取消
+  const removeRecord = async (id: number) => {
+    await deleteRecord(id)
+    setConfirmingDeleteId(null)
+    if (editingId === id) setEditingId(null)
+    onChanged()
+  }
 
   const confirmingItem = records.find((r) => r.id === confirmingDeleteId)
 
@@ -74,13 +89,13 @@ export default function DaySheet({
                       autoFocus
                     />
                     <div className="inline-editor-actions">
-                      <button type="button" className="cancel-btn" onClick={onCancelEdit}>
+                      <button type="button" className="cancel-btn" onClick={() => setEditingId(null)}>
                         取消
                       </button>
                       <button
                         type="button"
                         className="submit-btn"
-                        onClick={() => onUpdate(item.id, editText)}
+                        onClick={() => saveEdit(item.id, editText)}
                       >
                         保存
                       </button>
@@ -91,10 +106,10 @@ export default function DaySheet({
                 <li key={item.id}>
                   <p>{item.content}</p>
                   <div className="item-actions">
-                    <IconButton label="编辑" onClick={() => onStartEdit(item)}>
+                    <IconButton label="编辑" onClick={() => startEdit(item)}>
                       <EditIcon />
                     </IconButton>
-                    <IconButton label="删除" danger onClick={() => onRequestDelete(item.id)}>
+                    <IconButton label="删除" danger onClick={() => setConfirmingDeleteId(item.id)}>
                       <DeleteIcon />
                     </IconButton>
                   </div>
@@ -107,13 +122,13 @@ export default function DaySheet({
         {records.length === 0 && (
           <div className="sheet-editor">
             <textarea
-              value={editorText}
-              onChange={(e) => onEditorChange(e.target.value)}
+              value={newText}
+              onChange={(e) => setNewText(e.target.value)}
               placeholder="新增记录内容"
               rows={3}
             />
             <div className="editor-actions">
-              <button type="button" className="submit-btn" onClick={onSubmit}>
+              <button type="button" className="submit-btn" onClick={submitNew}>
                 新增记录
               </button>
             </div>
@@ -127,8 +142,8 @@ export default function DaySheet({
         content={confirmingItem?.content}
         tip="删除后不可恢复"
         confirmText="确认删除"
-        onConfirm={() => confirmingItem && onRemove(confirmingItem.id)}
-        onCancel={onCancelDelete}
+        onConfirm={() => confirmingItem && removeRecord(confirmingItem.id)}
+        onCancel={() => setConfirmingDeleteId(null)}
       />
     </div>
   )

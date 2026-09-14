@@ -1,35 +1,19 @@
-from datetime import time
-
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.db.models import Friend, User
-from app.fortune.calculator import compute_fortune
+from app.fortune.calculator import fortune_fields
 from app.friends.schemas import FriendCreateRequest, FriendResponse, FriendUpdateRequest
 
 
-def _time_to_str(value: time | None) -> str | None:
-    if value is None:
-        return None
-    return value.strftime("%H:%M")
-
-
 def _build_response(row: Friend) -> FriendResponse:
-    fortune = compute_fortune(row.birth_date, row.birth_time)
     return FriendResponse(
         id=row.id,
         name=row.name,
         birth_date=row.birth_date,
-        birth_time=_time_to_str(row.birth_time),
         mbti=row.mbti,
         note=row.note,
-        lunar=fortune.lunar,
-        zodiac_sign=fortune.zodiac_sign,
-        chinese_zodiac=fortune.chinese_zodiac,
-        five_element=fortune.five_element,
-        nayin=fortune.nayin,
-        day_master=fortune.day_master,
-        birth_time_display=fortune.birth_time_display,
+        **fortune_fields(row.birth_date, row.birth_time),
     )
 
 

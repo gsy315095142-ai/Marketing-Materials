@@ -160,3 +160,22 @@ def compute_fortune(birth_date: date | None, birth_time: time | None) -> Fortune
         day_master=calc_day_master(birth_date),
         birth_time_display="未填" if birth_time is None else birth_time.strftime("%H:%M"),
     )
+
+
+def fortune_fields(birth_date: date | None, birth_time: time | None) -> dict:
+    """命理推算 → 响应字段字典（birth_time 的 HH:MM 串 + 七个命理字段）。
+
+    profile / friends 的档案响应组装共用，保证两处字段口径一致；
+    新增命理字段时在此补一行，再同步各响应 schema 即可。
+    """
+    fortune = compute_fortune(birth_date, birth_time)
+    return {
+        "birth_time": None if birth_time is None else birth_time.strftime("%H:%M"),
+        "lunar": fortune.lunar,
+        "zodiac_sign": fortune.zodiac_sign,
+        "chinese_zodiac": fortune.chinese_zodiac,
+        "five_element": fortune.five_element,
+        "nayin": fortune.nayin,
+        "day_master": fortune.day_master,
+        "birth_time_display": fortune.birth_time_display,
+    }
