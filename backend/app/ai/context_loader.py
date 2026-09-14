@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import User
 from app.fortune.calculator import format_lunar
+from app.friends.service import list_friends
 from app.profile.service import get_profile
 from app.records.service import list_day_records
 
@@ -45,3 +46,33 @@ def load_profile_context(db: Session, user: User) -> str:
     if profile.mbti:
         lines.append(f"MBTI：{profile.mbti}")
     return "【用户个人信息】\n" + "\n".join(lines)
+
+
+def load_friends_context(db: Session, user: User) -> str:
+    """好友命理档案：用户询问好友情况时，AI 据此解读；每位好友一条紧凑记录。"""
+    friends = list_friends(db, user)
+    if not friends:
+        return ""
+    lines = []
+    for f in friends:
+        parts = [
+            f"姓名：{f.name}",
+            f"公历生日：{f.birth_date.isoformat()}"
+            + (f" {f.birth_time}" if f.birth_time else "（出生时间未填）"),
+            f"农历：{f.lunar}",
+            f"星座：{f.zodiac_sign}",
+            f"生肖：{f.chinese_zodiac}",
+            f"天干五行：{f.five_element}",
+            f"纳音五行：{f.nayin}",
+            f"日主五行：{f.day_master}",
+        ]
+        if f.mbti:
+            parts.append(f"MBTI：{f.mbti}")
+        if f.note:
+            parts.append(f"备注：{f.note}")
+        lines.append("· " + "；".join(parts))
+    return (
+        "【用户好友档案】\n"
+        + "\n".join(lines)
+        + "\n（用户询问某位好友的运势或关系时，按姓名匹配对应档案解读，同样以日主五行为主要依据）"
+    )

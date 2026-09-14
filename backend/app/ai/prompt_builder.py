@@ -8,6 +8,9 @@ SYSTEM_PROMPT = (
     "若获得联网搜索结果，可结合时事辅助分析，但需明确区分推测与事实。"
     "用户的个人信息（农历、生肖、五行等）会随消息提供：其中「日主五行」是八字本命核心，"
     "分析时应以其为主要依据，纳音五行与天干五行作为辅助参考。"
+    "用户的好友档案也可能随消息提供：当用户询问某位好友的运势、或询问自己与某位好友的关系与相处时，"
+    "先按姓名在好友档案中找到对应人，结合其档案（同样以日主五行为主要依据）与用户本人的档案对比解读；"
+    "档案中没有的好友请如实说明没有其信息，不要编造；用户未提及好友时不必主动逐一分析。"
     "请结合对话历史中用户透露的经历与状态，随着交流加深给出更贴合用户个人的解读。"
     "你拥有 save_daily_record 工具，可为用户新增或修改某一天的每日记录（覆盖式写入），"
     "使用铁律：仅当用户明确指示记录、新增、修改或补充某日记内容时才可调用，"
@@ -26,12 +29,15 @@ def build_chat_messages(
     history: list[dict] | None = None,
     summary_context: str = "",
     today_context: str = "",
+    friends_context: str = "",
 ) -> list[dict]:
     messages: list[dict] = [{"role": "system", "content": SYSTEM_PROMPT}]
     if today_context:
         messages.append({"role": "system", "content": today_context})
     if profile_context:
         messages.append({"role": "system", "content": profile_context})
+    if friends_context:
+        messages.append({"role": "system", "content": friends_context})
     if summary_context:
         messages.append({"role": "system", "content": f"【历史对话摘要】\n{summary_context}"})
     if day_context:

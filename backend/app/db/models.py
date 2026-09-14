@@ -17,6 +17,7 @@ class User(Base):
 
     profile: Mapped["UserProfile | None"] = relationship(back_populates="user", uselist=False)
     records: Mapped[list["DailyRecord"]] = relationship(back_populates="user")
+    friends: Mapped[list["Friend"]] = relationship(back_populates="user")
     ai_settings: Mapped["AISettings | None"] = relationship(back_populates="user", uselist=False)
     chat_messages: Mapped[list["AIChatMessage"]] = relationship(back_populates="user")
     chat_summary: Mapped["AIChatSummary | None"] = relationship(
@@ -54,6 +55,27 @@ class DailyRecord(Base):
     )
 
     user: Mapped["User"] = relationship(back_populates="records")
+
+
+class Friend(Base):
+    """用户录入的好友档案：AI 测算时可据此解读好友情况。"""
+
+    __tablename__ = "friends"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    name: Mapped[str] = mapped_column(String(64))
+    birth_date: Mapped[date] = mapped_column(Date)
+    birth_time: Mapped[time | None] = mapped_column(Time, nullable=True)
+    mbti: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    # 备注（如与自己的关系：同事 / 大学室友），随档案提供给 AI
+    note: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.now(), onupdate=func.now()
+    )
+
+    user: Mapped["User"] = relationship(back_populates="friends")
 
 
 class AISettings(Base):

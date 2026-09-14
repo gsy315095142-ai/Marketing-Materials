@@ -1,0 +1,199 @@
+.friends-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.friends-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+/* —— 添加好友按钮 —— */
+.add-btn {
+  width: 100%;
+  min-height: 44px;
+  border: 1px dashed var(--color-primary-light);
+  border-radius: var(--radius-control);
+  background: var(--color-primary-faint);
+  color: var(--color-primary);
+  font-size: 0.95rem;
+  transition: background 0.2s ease;
+}
+
+.add-btn:hover {
+  background: var(--color-primary-soft);
+}
+
+/* —— 新增/编辑表单 —— */
+.friend-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+  color: var(--color-text-label);
+}
+
+.friend-form input,
+.friend-form select {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  font-size: 1rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.form-actions button {
+  flex: 1;
+  min-height: 44px;
+  border: none;
+  border-radius: var(--radius-control);
+}
+
+.cancel-btn {
+  background: var(--color-primary-soft);
+  color: var(--color-text-secondary);
+}
+
+.submit-btn {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* —— 好友卡片 —— */
+.friend-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.friend-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.friend-name {
+  font-size: 1.05rem;
+  color: var(--color-text);
+}
+
+.friend-note {
+  font-size: 0.75rem;
+  color: var(--color-primary);
+  background: var(--color-primary-faint);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 2px 10px;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.friend-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ghost-btn {
+  border: none;
+  background: none;
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  padding: 6px 8px;
+  border-radius: 8px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.ghost-btn:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.ghost-btn.danger:hover {
+  background: #fdeceb;
+  color: var(--color-danger);
+}
+
+.friend-meta {
+  margin: 8px 0 10px;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+}
+
+/* —— 命理信息小贴片 —— */
+.friend-fortune {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--color-primary-faint);
+  border: 1px solid var(--color-border);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.chip em {
+  font-style: normal;
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--color-text-secondary);
+}
+
+.chip.wide {
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+/* —— 空状态 —— */
+.empty-card {
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.empty-card p {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+}
+
+.empty-tip {
+  font-size: 0.82rem;
+}
+
+.loading,
+.msg {
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.msg {
+  margin: 10px 0 0;
+}

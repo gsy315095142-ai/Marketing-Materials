@@ -2,7 +2,12 @@ from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.ai.chat_repository import CHAT_HISTORY_LIMIT, load_recent_history, save_message
-from app.ai.context_loader import load_day_records_context, load_profile_context, load_today_context
+from app.ai.context_loader import (
+    load_day_records_context,
+    load_friends_context,
+    load_profile_context,
+    load_today_context,
+)
 from app.ai.prompt_builder import build_chat_messages
 from app.ai.schemas import ChatMessageItem, ChatRequest, ChatResponse
 from app.ai.settings_service import get_fallback_credentials, require_chat_credentials
@@ -27,11 +32,13 @@ async def send_chat(db: Session, user: User, body: ChatRequest) -> ChatResponse:
     save_message(db, user, role="user", content=body.message, linked_date=body.linked_date)
 
     profile_context = load_profile_context(db, user)
+    friends_context = load_friends_context(db, user)
     day_context = load_day_records_context(db, user, body.linked_date)
     search_result = await search_web(body.message)
     messages = build_chat_messages(
         body.message, profile_context, day_context, search_result, history, summary,
         today_context=load_today_context(),
+        friends_context=friends_context,
     )
 
     try:

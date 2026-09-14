@@ -8,6 +8,7 @@ from app.asr.routes import router as asr_router
 from app.auth.routes import router as auth_router
 from app.config import CORS_ORIGINS
 from app.db.init_db import init_database
+from app.friends.routes import router as friends_router
 from app.profile.routes import router as profile_router
 from app.records.routes import router as records_router
 
@@ -31,6 +32,7 @@ app.add_middleware(
 API_PREFIX = "/api/v1"
 app.include_router(auth_router, prefix=API_PREFIX)
 app.include_router(profile_router, prefix=API_PREFIX)
+app.include_router(friends_router, prefix=API_PREFIX)
 app.include_router(records_router, prefix=API_PREFIX)
 app.include_router(ai_router, prefix=API_PREFIX)
 app.include_router(asr_router, prefix=API_PREFIX)

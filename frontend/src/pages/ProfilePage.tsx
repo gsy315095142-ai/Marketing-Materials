@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { fetchProfile, saveProfile } from '../api/profile'
 import { ApiError } from '../api/client'
 import { DateSelect, TimeSelect } from '../components/DateTimeSelects'
+import { MBTI_OPTIONS } from '../data/mbti'
 import './ProfilePage.css'
 
 /** 三种五行算法的说明文案（点击格子 ⓘ 弹出） */
@@ -23,13 +24,6 @@ const ELEMENT_INFO = {
 /** 三种算法的对比总结，固定显示在弹窗底部 */
 const ELEMENT_INFO_FOOTER =
   '三者都"对"，只是取的柱子不同：天干五行与纳音看「年柱」，日主看「日柱」。'
-
-/** MBTI 16 型，ENTP 置顶，其余按字母序 */
-const MBTI_OPTIONS = [
-  'ENTP',
-  'ENFJ', 'ENFP', 'ENTJ', 'ESFJ', 'ESFP', 'ESTJ', 'ESTP',
-  'INFJ', 'INFP', 'INTJ', 'INTP', 'ISFJ', 'ISFP', 'ISTJ', 'ISTP',
-]
 
 export default function ProfilePage() {
   const [displayName, setDisplayName] = useState('')

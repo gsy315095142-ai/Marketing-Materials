@@ -4,6 +4,7 @@ import ProtectedRoute from './components/ProtectedRoute'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import ProfilePage from './pages/ProfilePage'
+import FriendsPage from './pages/FriendsPage'
 import DailyPage from './pages/DailyPage'
 import AIPage from './pages/AIPage'
 import { fetchProfile } from './api/profile'
@@ -40,6 +41,7 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route path="/" element={<HomeRedirect />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/friends" element={<FriendsPage />} />
         <Route path="/daily" element={<DailyPage />} />
         <Route path="/ai" element={<AIPage />} />
       </Route>
