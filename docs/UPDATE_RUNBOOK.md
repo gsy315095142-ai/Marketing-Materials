@@ -25,7 +25,11 @@ git pull
 然后**重启后端**（二选一）：
 
 - 宝塔面板 → **Supervisor** → `su-yunshi-log` → 点「重启」；
-- 或终端执行：`supervisorctl restart su-yunshi-log`
+- 或终端执行（注意：进程实际名为 `组名:程序名`，且 supervisorctl 在宝塔 pyenv 下，不在默认 PATH）：
+
+```bash
+/www/server/panel/pyenv/bin/supervisorctl restart 'su-yunshi-log:su-yunshi-log_00'
+```
 
 重启仅需 1~3 秒，期间请求会短暂失败，属正常现象。
 
@@ -108,8 +112,8 @@ git checkout <commit号>          # 切回旧代码
 
 ```bash
 curl -s http://127.0.0.1:8000/health          # {"status":"ok"} 即后端正常
-supervisorctl status su-yunshi-log            # RUNNING 即进程正常
-supervisorctl tail su-yunshi-log stderr       # 出问题时看后端真实报错
+/www/server/panel/pyenv/bin/supervisorctl status | grep su-yunshi   # RUNNING 即进程正常
+/www/server/panel/pyenv/bin/supervisorctl tail su-yunshi-log:su-yunshi-log_00 stderr   # 出问题时看后端真实报错
 ```
 
 浏览器打开 `https://www.lumiclaw.top/sylog/` 能登录即全链路正常。
